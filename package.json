@@ -1,0 +1,1 @@
+{"name":"public-matter-catalog","private":true,"dependencies":{"@matter/model":"0.18.2"},"scripts":{"generate":"node tools/model.mjs"}}
