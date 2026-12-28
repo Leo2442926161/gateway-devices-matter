@@ -9,11 +9,11 @@ if __name__ == "__main__":
     parser.add_argument("kind", choices=("devices", "clusters"))
     parser.add_argument("key")
     args = parser.parse_args()
-    catalog = json.loads((Path(__file__).resolve().parents[1] / "catalog/matter.json").read_text())
+    catalog = json.loads((Path(__file__).resolve().parents[1] / "catalog/types.json").read_text())
     try:
         key = int(args.key, 0)
     except ValueError:
         key = args.key
-    matches = [row for row in catalog[args.kind] if key in (row.get("id"), row["name"])]
+    matches = [row for row in catalog["entries"] if row["kind"] == args.kind[:-1] and key in (row.get("id"), row["name"])]
     print(json.dumps(matches, indent=2))
     raise SystemExit(0 if matches else 1)

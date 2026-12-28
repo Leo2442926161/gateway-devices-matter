@@ -2,3 +2,4 @@ Device types and cluster metadata generated from @matter/model 0.18.2.
 Copyright 2022-2026 Matter.js Authors. Apache-2.0 (LICENSE).
 https://github.com/matter-js/matter.js
 Changes: converted model metadata to JSON and a C++ device type index. No upstream runtime included.
+Additional changes: reorganized public metadata into a versioned, protocol-specific inventory. Original attribution and license terms remain applicable.

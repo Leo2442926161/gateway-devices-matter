@@ -1,36 +1,27 @@
-# Matter 公开设备目录
+# Matter 设备类型与属性样例
 
-从 npm 公开包 @matter/model 0.18.2 生成。快照包含 91 个有编号的设备类型和 135 个有编号的 Cluster，另保留 Base 和 6 个无编号的抽象 Cluster。数据来源见 NOTICE。
+catalog/types.json 按 kind 区分 device 和 cluster。包含 91 个有编号的设备类型、135 个有编号的 Cluster 和 7 个抽象条目。保留版本、需求树、属性、命令和事件。来源与许可见 NOTICE。
 
 ```bash
 python3 tools/find.py devices 0x100
-python3 tools/find.py devices ContactSensor
 python3 tools/find.py clusters OnOff
-```
-
-catalog/matter.json 提供设备类型、版本、需求树和 Cluster 的属性、命令、事件元数据。C++ 包含 MatterCatalog.h，遍历 Descriptor.DeviceTypeList 时对每个类型 ID 调用 `devices::matter::DeviceName(id)`，未知类型返回空字符串。设备可声明多个类型。结合 ServerList、FeatureMap 和 AttributeList 验证设备实际能力，不能把可选项当成已实现项。
-
-MatterTemperature.h 提供温度属性适配示例。向 `devices::matter::Temperature(cluster, attribute, value)` 传入已解码的可空 int16 值。Cluster 0x0402、属性 0 返回百分之一摄氏度。其他路径、空值和越界值无结果。配网、会话、访问控制、订阅和 TLV 解码由调用方负责。
-
-这里收录的是数据模型，不包含商品型号清单、厂商私有 Cluster 或全部命令实现。更新版本后在 Node.js 24 下执行以下命令并核对生成结果。
-
-```bash
-npm ci --ignore-scripts
-npm run generate
-git diff --stat
-```
-
-## 编译与测试
-
-```bash
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
 python3 tests/catalog.py
 ```
 
-需要 CMake 3.16 及 C++17 编译器。使用 CMake 3.16 时可在 build 目录执行 ctest。作为子项目接入时链接接口目标 devices_matter。测试使用公开或合成样本。提交规则见 [贡献指南](CONTRIBUTING.md)。新增代码采用 Apache-2.0。
+包含 MatterCatalog.h 后调用 devices::matter::DeviceName(id) 查询名称。未知类型返回空字符串。设备可能声明多个类型，请通过实际端点确认可用属性。设备类型目录不代表具体商品已通过验证。
 
-## GitHub Actions
+## 本地开发
 
-合并前须通过 `CI gate`。请阅读[仓库保护、检查及发布流程](docs/github.md)。
+准备 CMake 3.16+、Python 3.11+ 和 C++17 编译器。以下操作仅使用合成样本。
+
+```bash
+cmake -S . -B build/all
+cmake --build build/all
+(cd build/all && ctest --output-on-failure)
+python3 -B tests/test_samples.py
+python3 -B tools/watch.py example.temperature
+```
+
+最后一条命令在保存后自动重新编译选中的样例并回放测试，按 Ctrl+C 停止。省略 ID 可验证全部样例。一次性单例构建可在配置时加 -DDEVICE_SAMPLE=example.temperature。引入头文件接口目标 devices_matter 时无需运行样例工具。
+
+从 [温度样例](devices/example/temperature/README.md) 开始。另见[贡献指南](CONTRIBUTING.md)和[检查与发布](docs/github.md)。
