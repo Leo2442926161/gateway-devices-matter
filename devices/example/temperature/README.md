@@ -1,3 +1,5 @@
-# 温度样例
+# Synthetic temperature fixture
 
-输入为已解码的非空温度属性值，按两个小端字节提供，不包含 TLV。输出单位为 0.01 °C。样本均为合成数据。
+Include `MatterTemperature.h` and call `devices::matter::Temperature(cluster, attribute, value)`. The result is an optional integer in hundredths of a degree Celsius. An empty result means no reading.
+
+Use cluster 0x0402 and attribute 0. Supply an optional int16_t after decoding the attribute. Reject null, values below -27315 and unrelated paths. The replay fixture represents a non-null value with two little-endian bytes. The bytes 83 FF give -125. Do not pass a TLV envelope.
